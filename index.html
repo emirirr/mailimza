@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mail İmza Oluşturucu</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --panel:#171a21;
+    --panel-2:#1e222b;
+    --border:#2a2f3a;
+    --text:#e6e9ef;
+    --muted:#9aa3b2;
+    --accent:#3b82f6;
+    --accent-2:#2563eb;
+    --ok:#22c55e;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+  }
+  header{
+    padding:22px 28px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .sub{color:var(--muted);font-size:13px}
+  .wrap{
+    display:grid;
+    grid-template-columns:minmax(340px,420px) 1fr;
+    gap:0;
+    min-height:calc(100vh - 66px);
+  }
+  .panel{
+    padding:24px;
+    overflow-y:auto;
+  }
+  .panel.form{border-right:1px solid var(--border);background:var(--panel)}
+  .panel.preview{background:#0b0d11;display:flex;flex-direction:column;gap:18px}
+  .section-title{
+    font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted);margin:24px 0 10px;font-weight:600;
+  }
+  .section-title:first-child{margin-top:0}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input[type=text],
+  .field input[type=email],
+  .field input[type=url],
+  .field textarea,
+  .field select{
+    width:100%;padding:10px 12px;border-radius:8px;
+    border:1px solid var(--border);background:var(--panel-2);
+    color:var(--text);font-size:14px;outline:none;font-family:inherit;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+  .field textarea{resize:vertical;min-height:60px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .color-row{display:flex;align-items:center;gap:10px}
+  .color-row input[type=color]{
+    width:42px;height:38px;padding:0;border:1px solid var(--border);
+    border-radius:8px;background:none;cursor:pointer;
+  }
+  .file-btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    padding:9px 12px;border:1px dashed var(--border);border-radius:8px;
+    color:var(--muted);font-size:13px;background:var(--panel-2);width:100%;
+  }
+  .file-btn:hover{border-color:var(--accent);color:var(--text)}
+  .file-btn input{display:none}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .thumb{margin-top:8px;display:flex;align-items:center;gap:10px}
+  .thumb img{max-height:46px;max-width:160px;border-radius:6px;border:1px solid var(--border);background:#fff;padding:2px}
+  .thumb button{
+    background:none;border:1px solid var(--border);color:var(--muted);
+    border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;
+  }
+  .thumb button:hover{border-color:#ef4444;color:#ef4444}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button.action{
+    border:none;border-radius:8px;padding:11px 16px;font-size:14px;
+    font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-2)}
+  .btn-ghost{background:var(--panel);color:var(--text);border:1px solid var(--border)!important}
+  .btn-ghost:hover{border-color:var(--accent)!important}
+  .preview-stage{
+    background:#e9ebef;border-radius:var(--radius);padding:28px;
+    overflow:auto;flex:1;display:flex;align-items:flex-start;
+  }
+  .mail-mockup{
+    background:#fff;border-radius:8px;width:100%;max-width:680px;
+    box-shadow:0 8px 30px rgba(0,0,0,.12);margin:0 auto;overflow:hidden;
+  }
+  .mail-head{padding:14px 20px;border-bottom:1px solid #eee;color:#888;font-size:13px}
+  .mail-body{padding:20px}
+  .mail-body p.msg{color:#333;font-size:14px;margin:0 0 18px}
+  .label-strip{display:flex;justify-content:space-between;align-items:center}
+  .label-strip span{font-size:12px;color:var(--muted)}
+  .copied{color:var(--ok)!important;font-weight:600}
+  .switch-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .switch-row input{width:auto}
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr}
+    .panel.form{border-right:none;border-bottom:1px solid var(--border)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700">✉</div>
+  <div>
+    <h1>Mail İmza Oluşturucu</h1>
+    <div class="sub">Bilgileri doldur, logo & arka plan ekle, tek tıkla kopyala</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- FORM -->
+  <div class="panel form">
+    <div class="section-title">Kişisel Bilgiler</div>
+    <div class="field">
+      <label>Ad Soyad</label>
+      <input type="text" id="name" placeholder="İsmail Emir Tiryaki">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Departman</label>
+        <input type="text" id="dept" placeholder="Satın Alma">
+      </div>
+      <div class="field">
+        <label>Ünvan</label>
+        <input type="text" id="title" placeholder="Uzman Yardımcısı">
+      </div>
+    </div>
+
+    <div class="section-title">İletişim</div>
+    <div class="row">
+      <div class="field">
+        <label>Telefon</label>
+        <input type="text" id="phone" placeholder="+90 216 520 31 50">
+      </div>
+      <div class="field">
+        <label>Cep Telefonu</label>
+        <input type="text" id="mobile" placeholder="+90 533 158 91 11">
+      </div>
+    </div>
+    <div class="field">
+      <label>E-posta</label>
+      <input type="email" id="email" placeholder="emir.tiryaki@isac.com.tr">
+    </div>
+    <div class="field">
+      <label>Web Sitesi</label>
+      <input type="text" id="web" placeholder="isac.com.tr">
+    </div>
+    <div class="field">
+      <label>Adres</label>
+      <textarea id="address" placeholder="Şerifali Mah. Beyan Sokak No:5, 34775 Ümraniye/İstanbul"></textarea>
+    </div>
+
+    <div class="section-title">Logo</div>
+    <label class="file-btn">
+      🖼️ <span>Logo yükle (PNG / JPG / SVG)</span>
+      <input type="file" id="logoFile" accept="image/*">
+    </label>
+    <div class="hint">veya doğrudan URL gir (e-posta uyumluluğu için önerilir):</div>
+    <div class="field" style="margin-top:8px">
+      <input type="url" id="logoUrl" placeholder="https://site.com/logo.png">
+    </div>
+    <div class="thumb" id="logoThumb" style="display:none">
+      <img id="logoPreview" src="" alt="logo">
+      <button type="button" id="logoRemove">Kaldır</button>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Logo genişliği (px)</label>
+      <input type="text" id="logoWidth" placeholder="120">
+    </div>
+
+    <div class="section-title">Arka Plan</div>
+    <div class="switch-row">
+      <input type="checkbox" id="bgEnabled">
+      <label for="bgEnabled" style="margin:0;color:var(--text)">Arka plan kullan</label>
+    </div>
+    <div class="field">
+      <label>Arka plan rengi</label>
+      <div class="color-row">
+        <input type="color" id="bgColor" value="#f4f6f9">
+        <input type="text" id="bgColorText" value="#f4f6f9" style="flex:1">
+      </div>
+    </div>
+    <label class="file-btn">
+      🌄 <span>Arka plan görseli yükle (opsiyonel)</span>
+      <input type="file" id="bgFile" accept="image/*">
+    </label>
+    <div class="thumb" id="bgThumb" style="display:none">
+      <img id="bgPreview" src="" alt="arka plan">
+      <button type="button" id="bgRemove">Kaldır</button>
+    </div>
+
+    <div class="section-title">Görünüm</div>
+    <div class="field">
+      <label>Vurgu / link rengi</label>
+      <div class="color-row">
+        <input type="color" id="accentColor" value="#1a4f8b">
+        <input type="text" id="accentColorText" value="#1a4f8b" style="flex:1">
+      </div>
+    </div>
+    <div class="field">
+      <label>Yazı rengi</label>
+      <div class="color-row">
+        <input type="color" id="textColor" value="#333333">
+        <input type="text" id="textColorText" value="#333333" style="flex:1">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Yazı tipi</label>
+        <select id="fontFamily">
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value="'Segoe UI', Roboto, sans-serif">Segoe UI</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="Tahoma, sans-serif">Tahoma</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Logo konumu</label>
+        <select id="layout">
+          <option value="left">Sol</option>
+          <option value="right">Sağ</option>
+          <option value="top">Üst</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="panel preview">
+    <div class="label-strip">
+      <span>Canlı Önizleme</span>
+      <span>Aşağıdaki imza, e-posta istemcisine birebir kopyalanır</span>
+    </div>
+    <div class="preview-stage">
+      <div class="mail-mockup">
+        <div class="mail-head">Kime: müşteri@ornek.com &nbsp;·&nbsp; Konu: Bilgilendirme</div>
+        <div class="mail-body">
+          <p class="msg">Merhaba,<br>İlginiz için teşekkür ederiz. İyi çalışmalar dilerim.</p>
+          <div id="sigMount"></div>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="action btn-primary" id="copyBtn">📋 İmzayı Kopyala</button>
+      <button class="action btn-ghost" id="copyHtmlBtn">&lt;/&gt; HTML Kodunu Kopyala</button>
+      <button class="action btn-ghost" id="downloadBtn">⬇ HTML İndir</button>
+    </div>
+    <div class="hint" style="margin-top:-4px">
+      <b>İpucu:</b> Gmail/Outlook imza ayarlarına yapıştırmak için <b>İmzayı Kopyala</b>'yı kullan.
+      Logoyu <b>URL</b> ile eklemen, e-posta istemcilerinde her zaman görünmesini sağlar
+      (yüklenen görseller bazı istemcilerde engellenebilir).
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = {
+  name:'', dept:'', title:'', phone:'', mobile:'', email:'', web:'', address:'',
+  logo:'', logoWidth:'120',
+  bgEnabled:false, bgColor:'#f4f6f9', bgImage:'',
+  accent:'#1a4f8b', textColor:'#333333',
+  font:'Arial, Helvetica, sans-serif', layout:'left'
+};
+
+// ---- input bindings ----
+const map = {
+  name:'name', dept:'dept', title:'title', phone:'phone', mobile:'mobile',
+  email:'email', web:'web', address:'address', logoWidth:'logoWidth',
+  accent:'accentColorText', textColor:'textColorText', font:'fontFamily', layout:'layout'
+};
+Object.entries(map).forEach(([k,id])=>{
+  $(id).addEventListener('input', e=>{ state[k]=e.target.value; render(); });
+});
+
+// logo url
+$('logoUrl').addEventListener('input', e=>{
+  if(e.target.value){ state.logo = e.target.value; showLogoThumb(e.target.value); }
+  else if(!$('logoFile').dataset.has){ state.logo=''; hideLogoThumb(); }
+  render();
+});
+// logo file
+$('logoFile').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ state.logo=r.result; $('logoUrl').value=''; showLogoThumb(r.result); render(); };
+  r.readAsDataURL(f);
+});
+$('logoRemove').addEventListener('click', ()=>{
+  state.logo=''; $('logoFile').value=''; $('logoUrl').value=''; hideLogoThumb(); render();
+});
+function showLogoThumb(src){ $('logoPreview').src=src; $('logoThumb').style.display='flex'; }
+function hideLogoThumb(){ $('logoThumb').style.display='none'; }
+
+// background
+$('bgEnabled').addEventListener('change', e=>{ state.bgEnabled=e.target.checked; render(); });
+function syncColor(colorId, textId, key){
+  $(colorId).addEventListener('input', e=>{ state[key]=e.target.value; $(textId).value=e.target.value; render(); });
+  $(textId).addEventListener('input', e=>{ state[key]=e.target.value; $(colorId).value=e.target.value; render(); });
+}
+syncColor('bgColor','bgColorText','bgColor');
+syncColor('accentColor','accentColorText','accent');
+syncColor('textColor','textColorText','textColor');
+
+$('bgFile').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ state.bgImage=r.result; $('bgPreview').src=r.result; $('bgThumb').style.display='flex'; render(); };
+  r.readAsDataURL(f);
+});
+$('bgRemove').addEventListener('click', ()=>{
+  state.bgImage=''; $('bgFile').value=''; $('bgThumb').style.display='none'; render();
+});
+
+// ---- signature builder (email-safe, table-based, inline styles) ----
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildSignature(){
+  const s = state;
+  const font = s.font;
+  const accent = s.accent;
+  const txt = s.textColor;
+  const muted = '#666666';
+
+  const logoW = (parseInt(s.logoWidth)||120);
+  const logoImg = s.logo
+    ? `<img src="${s.logo}" width="${logoW}" style="display:block;border:0;max-width:${logoW}px;height:auto;" alt="logo">`
+    : '';
+
+  // background style on outer wrapper
+  let wrapStyle = `font-family:${font};`;
+  if(s.bgEnabled){
+    wrapStyle += `background-color:${s.bgColor};`;
+    if(s.bgImage) wrapStyle += `background-image:url('${s.bgImage}');background-size:cover;background-position:center;`;
+    wrapStyle += 'padding:18px;border-radius:8px;';
+  }
+
+  const line = (icon,content,isLink,href)=>{
+    if(!content) return '';
+    const val = isLink
+      ? `<a href="${href}" style="color:${accent};text-decoration:none;">${esc(content)}</a>`
+      : `<span style="color:${txt};">${esc(content)}</span>`;
+    return `<tr>
+      <td style="padding:2px 8px 2px 0;font-family:${font};font-size:13px;color:${accent};vertical-align:top;width:18px;">${icon}</td>
+      <td style="padding:2px 0;font-family:${font};font-size:13px;line-height:1.5;color:${txt};">${val}</td>
+    </tr>`;
+  };
+
+  const nameBlock = `
+    <div style="font-family:${font};font-size:17px;font-weight:bold;color:${txt};line-height:1.3;">${esc(s.name)||'&nbsp;'}</div>
+    ${s.dept||s.title ? `<div style="font-family:${font};font-size:13px;color:${muted};line-height:1.4;margin-top:2px;">${esc(s.dept)}${s.dept&&s.title?' &middot; ':''}${esc(s.title)}</div>`:''}
+  `;
+
+  const contactRows = `
+    <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin-top:10px;border-collapse:collapse;">
+      ${line('📞', s.phone, false)}
+      ${line('📱', s.mobile, false)}
+      ${line('✉️', s.email, true, 'mailto:'+(s.email||''))}
+      ${line('🌐', s.web, true, (s.web && !/^https?:/.test(s.web) ? 'https://'+s.web : s.web))}
+      ${line('📍', s.address, false)}
+    </table>`;
+
+  const infoCell = `
+    <td style="vertical-align:top;font-family:${font};">
+      ${nameBlock}
+      ${contactRows}
+    </td>`;
+
+  const divider = `<td style="width:1px;background:${accent};opacity:.3;"></td><td style="width:18px;">&nbsp;</td>`;
+  const logoCell = logoImg ? `<td style="vertical-align:top;padding-${s.layout==='right'?'left':'right'}:18px;">${logoImg}</td>` : '';
+
+  let coreTable;
+  if(s.layout==='top'){
+    coreTable = `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+      ${logoImg?`<tr><td style="padding-bottom:12px;">${logoImg}</td></tr>`:''}
+      <tr>${infoCell}</tr>
+    </table>`;
+  } else if(s.layout==='right'){
+    coreTable = `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+      <tr>${infoCell}${logoImg?`<td style="width:18px;">&nbsp;</td>`:''}${logoCell}</tr>
+    </table>`;
+  } else {
+    coreTable = `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+      <tr>${logoCell}${logoImg?`<td style="width:18px;">&nbsp;</td>`:''}${infoCell}</tr>
+    </table>`;
+  }
+
+  return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr><td style="${wrapStyle}">${coreTable}</td></tr></table>`;
+}
+
+function render(){
+  $('sigMount').innerHTML = buildSignature();
+}
+
+// ---- actions ----
+function flash(btn, text){
+  const old = btn.innerHTML;
+  btn.innerHTML = text; btn.classList.add('copied');
+  setTimeout(()=>{ btn.innerHTML=old; btn.classList.remove('copied'); }, 1800);
+}
+
+$('copyBtn').addEventListener('click', async ()=>{
+  const html = buildSignature();
+  try{
+    const blob = new Blob([html], {type:'text/html'});
+    const plain = new Blob([$('sigMount').innerText], {type:'text/plain'});
+    await navigator.clipboard.write([new ClipboardItem({'text/html':blob,'text/plain':plain})]);
+    flash($('copyBtn'), '✓ Kopyalandı!');
+  }catch(err){
+    // fallback: select & copy
+    const range=document.createRange(); range.selectNode($('sigMount'));
+    const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    document.execCommand('copy'); sel.removeAllRanges();
+    flash($('copyBtn'), '✓ Kopyalandı!');
+  }
+});
+
+$('copyHtmlBtn').addEventListener('click', async ()=>{
+  await navigator.clipboard.writeText(buildSignature());
+  flash($('copyHtmlBtn'), '✓ HTML Kopyalandı!');
+});
+
+$('downloadBtn').addEventListener('click', ()=>{
+  const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>${buildSignature()}</body></html>`;
+  const blob = new Blob([doc], {type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mail-imza.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// ---- prefill with example ----
+function prefill(){
+  const ex = {name:'İsmail Emir Tiryaki', dept:'Satın Alma', title:'Uzman Yardımcısı',
+    phone:'+90 216 520 31 50', mobile:'+90 533 158 91 11', email:'emir.tiryaki@isac.com.tr',
+    web:'isac.com.tr', address:'Şerifali Mah. Beyan Sokak No:5, 34775 Ümraniye/İstanbul'};
+  Object.entries(ex).forEach(([k,v])=>{ if($(k)){ $(k).value=v; state[k]=v; }});
+  state.logoWidth='120'; $('logoWidth').value='120';
+  render();
+}
+prefill();
+</script>
+</body>
+</html>
